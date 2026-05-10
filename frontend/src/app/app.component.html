@@ -1,0 +1,1153 @@
+<div class="app-wrapper">
+  
+  <!-- TOP NAVIGATION BAR (Hidden on Login/Register) -->
+  <nav class="top-nav" *ngIf="!['login', 'register'].includes(activeTab)">
+    <div class="nav-left" (click)="switchTab('landing')">
+      <div class="logo-icon">T</div>
+      <span class="app-name">Traveloop</span>
+    </div>
+
+    <!-- Central Navigation Menu -->
+    <div class="nav-center" style="display: flex; gap: 2rem; align-items: center; justify-content: center; flex: 1;">
+      <a (click)="switchTab('landing')" [style.color]="activeTab === 'landing' ? 'var(--accent-color)' : 'var(--text-primary)'" style="cursor: pointer; font-weight: 600; font-size: 1.05rem; transition: color 0.3s; position: relative;">Home
+        <div *ngIf="activeTab === 'landing'" style="position: absolute; bottom: -5px; left: 0; width: 100%; height: 3px; background: var(--accent-color); border-radius: 2px;"></div>
+      </a>
+      
+      <!-- NEW TRIP DROPDOWN -->
+      <div style="position: relative;" (mouseenter)="showTripMenu = true" (mouseleave)="showTripMenu = false">
+        <a style="cursor: pointer; font-weight: 600; font-size: 1.05rem; transition: color 0.3s; position: relative;" [style.color]="['create', 'listing', 'packing', 'notes'].includes(activeTab) ? 'var(--accent-color)' : 'var(--text-primary)'">Trip ▾
+          <div *ngIf="['create', 'listing', 'packing', 'notes'].includes(activeTab)" style="position: absolute; bottom: -5px; left: 0; width: 100%; height: 3px; background: var(--accent-color); border-radius: 2px;"></div>
+        </a>
+        
+        <!-- Trip Dropdown Menu -->
+        <div *ngIf="showTripMenu" class="slide-up" style="position: absolute; top: 100%; left: 50%; transform: translateX(-50%); background: white; border-radius: var(--border-radius-md); box-shadow: var(--shadow-lg); min-width: 170px; padding: 0.5rem 0; z-index: 1000; display: flex; flex-direction: column; border: 1px solid var(--border-color);">
+          <a (click)="switchTab('create'); showTripMenu = false" style="padding: 0.8rem 1.5rem; cursor: pointer; color: var(--text-primary); text-decoration: none;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='transparent'">Plan New Trip</a>
+          <a (click)="switchTab('listing'); showTripMenu = false" style="padding: 0.8rem 1.5rem; cursor: pointer; color: var(--text-primary); text-decoration: none;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='transparent'">My Trips</a>
+          <a (click)="switchTab('packing'); showTripMenu = false" style="padding: 0.8rem 1.5rem; cursor: pointer; color: var(--text-primary); text-decoration: none;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='transparent'">Packing List</a>
+          <a (click)="switchTab('notes'); showTripMenu = false" style="padding: 0.8rem 1.5rem; cursor: pointer; color: var(--text-primary); text-decoration: none;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='transparent'">Journal Notes</a>
+          <a (click)="switchTab('expenses'); showTripMenu = false" style="padding: 0.8rem 1.5rem; cursor: pointer; color: var(--text-primary); text-decoration: none;" onmouseover="this.style.background='var(--bg-tertiary)'" onmouseout="this.style.background='transparent'">Expenses & Billing</a>
+        </div>
+      </div>
+      
+      <a (click)="switchTab('search')" [style.color]="activeTab === 'search' ? 'var(--accent-color)' : 'var(--text-primary)'" style="cursor: pointer; font-weight: 600; font-size: 1.05rem; transition: color 0.3s; position: relative;">Discover
+        <div *ngIf="activeTab === 'search'" style="position: absolute; bottom: -5px; left: 0; width: 100%; height: 3px; background: var(--accent-color); border-radius: 2px;"></div>
+      </a>
+      
+      <a (click)="switchTab('admin')" [style.color]="activeTab === 'admin' ? '#e74c3c' : 'var(--text-primary)'" style="cursor: pointer; font-weight: 600; font-size: 1.05rem; transition: color 0.3s; position: relative;">Admin
+        <div *ngIf="activeTab === 'admin'" style="position: absolute; bottom: -5px; left: 0; width: 100%; height: 3px; background: #e74c3c; border-radius: 2px;"></div>
+      </a>
+
+      <a (click)="switchTab('community')" [style.color]="activeTab === 'community' ? 'var(--accent-color)' : 'var(--text-primary)'" style="cursor: pointer; font-weight: 600; font-size: 1.05rem; transition: color 0.3s; position: relative;">Community
+        <div *ngIf="activeTab === 'community'" style="position: absolute; bottom: -5px; left: 0; width: 100%; height: 3px; background: var(--accent-color); border-radius: 2px;"></div>
+      </a>
+
+      <a (click)="switchTab('bookings')" [style.color]="activeTab === 'bookings' ? 'var(--accent-color)' : 'var(--text-primary)'" style="cursor: pointer; font-weight: 600; font-size: 1.05rem; transition: color 0.3s; position: relative;">Bookings
+        <div *ngIf="activeTab === 'bookings'" style="position: absolute; bottom: -5px; left: 0; width: 100%; height: 3px; background: var(--accent-color); border-radius: 2px;"></div>
+      </a>
+    </div>
+    
+    <div class="nav-right" (click)="switchTab('profile')">
+      <img [src]="user.profilePicPreview || user.profilePic" class="profile-pic-small" alt="Profile" style="width: 40px; height: 40px; border-radius: 50%; object-fit: cover; border: 2px solid var(--border-color); cursor: pointer;">
+    </div>
+  </nav>
+
+  <!-- MAIN CONTENT AREA -->
+  <div class="main-content">
+    
+    <!-- Screen 1: Login -->
+    <div *ngIf="activeTab === 'login'" class="fade-in auth-container glass-panel">
+      <h2>Traveloop</h2>
+      <p>Log in to access your personalized itineraries.</p>
+      
+      <!-- Password Login Form -->
+      <form *ngIf="loginMode === 'password'" (submit)="login($event)">
+        <div class="form-group">
+          <label>Email or Phone number</label>
+          <input type="text" [(ngModel)]="loginCreds.username" name="username" placeholder="Enter email or phone" required>
+        </div>
+        <div class="form-group">
+          <label>Password</label>
+          <div style="position: relative;">
+            <input [type]="showPassword ? 'text' : 'password'" [(ngModel)]="loginCreds.password" name="password" placeholder="••••••••" required style="width: 100%; padding-right: 40px;">
+            <span (click)="togglePassword()" style="position: absolute; right: 15px; top: 12px; cursor: pointer; color: var(--text-secondary); font-size: 1.2rem;">
+              {{ showPassword ? '👁' : '🔒' }}
+            </span>
+          </div>
+        </div>
+        
+        <div style="text-align: right; margin-bottom: 1rem;">
+          <a (click)="forgotPassword()" style="color: var(--accent-color); font-size: 0.9rem; font-weight: 500; cursor: pointer;">Forgot Password?</a>
+        </div>
+
+        <button type="submit" class="primary" style="width: 100%;">Login</button>
+      </form>
+
+      <!-- OTP Login Form -->
+      <form *ngIf="loginMode === 'otp'" (submit)="verifyOtp($event)">
+        <p style="color: var(--accent-color); font-weight: 600;">Sending OTP to {{loginCreds.username}}</p>
+        <div class="form-group">
+          <label>Enter 4-digit OTP</label>
+          <input type="text" [(ngModel)]="loginCreds.otp" name="otp" placeholder="1234" required style="text-align: center; letter-spacing: 5px; font-size: 1.5rem;">
+        </div>
+        <button type="submit" class="primary" style="width: 100%; margin-top: 1rem;">Verify & Login</button>
+        <p style="margin-top: 1rem; cursor: pointer; color: var(--text-secondary);" (click)="loginMode = 'password'">← Back to Password Login</p>
+      </form>
+
+      <!-- OTP Request Buttons -->
+      <div *ngIf="loginMode === 'password'" style="margin-top: 2rem; border-top: 1px solid var(--border-color); padding-top: 1.5rem;">
+        <p style="margin-bottom: 1rem; color: var(--text-secondary); font-size: 0.9rem;">Or log in with OTP</p>
+        <div style="display: flex; gap: 1rem;">
+          <button style="flex: 1; background: white; border: 1px solid var(--border-color); color: var(--text-primary);" (click)="requestOtp('email')">✉️ Email OTP</button>
+          <button style="flex: 1; background: white; border: 1px solid var(--border-color); color: var(--text-primary);" (click)="requestOtp('phone')">📱 Phone OTP</button>
+        </div>
+      </div>
+
+      <p style="margin-top: 2rem;">Don't have an account? <a (click)="switchTab('register')" style="color: var(--accent-color); font-weight: 600; cursor: pointer;">Sign up</a></p>
+    </div>
+
+    <!-- Screen 2: Registration -->
+    <div *ngIf="activeTab === 'register'" class="fade-in auth-container glass-panel">
+      <h2>Create Account</h2>
+      <p>Set up your profile to start planning your dream trips.</p>
+      <form (submit)="registerUser($event)">
+        
+        <div style="margin-bottom: 2rem; display: flex; flex-direction: column; align-items: center;">
+          <input type="file" accept="image/*" #profilePicInput style="display: none;" (change)="onProfilePicSelected($event)">
+          
+          <div (click)="profilePicInput.click()" 
+               style="width: 90px; height: 90px; border-radius: 50%; background: var(--bg-tertiary); display: flex; align-items: center; justify-content: center; margin-bottom: 0.5rem; border: 2px dashed var(--accent-color); cursor: pointer; overflow: hidden; background-size: cover; background-position: center;" 
+               [style.background-image]="user.profilePicPreview ? 'url(' + user.profilePicPreview + ')' : ''">
+            <span *ngIf="!user.profilePicPreview" style="color: var(--accent-color); font-weight: 500;">+ Photo</span>
+          </div>
+          <small class="text-secondary">Click to open Camera or Gallery</small>
+        </div>
+
+        <div style="display: flex; gap: 1rem;">
+          <div class="form-group" style="flex: 1;">
+            <label>First Name</label>
+            <input type="text" [(ngModel)]="user.firstName" name="firstName" required>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Last Name</label>
+            <input type="text" [(ngModel)]="user.lastName" name="lastName">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Phone Number</label>
+          <div style="display: flex; gap: 0.5rem;">
+            <select [(ngModel)]="user.phoneCode" name="phoneCode" style="width: 120px; height: 48px;">
+              <option *ngFor="let c of countries" [value]="c.dialCode">{{c.name}} ({{c.dialCode}})</option>
+            </select>
+            <input type="tel" [(ngModel)]="user.phone" name="phone" placeholder="Phone number" style="flex: 1; height: 48px;" required>
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label>Email Address</label>
+          <input type="email" [(ngModel)]="user.email" name="email" required>
+        </div>
+
+        <div class="form-group">
+          <label>Country</label>
+          <input type="text" [(ngModel)]="user.country" name="country" list="countryList" (change)="onCountryInput($event)" placeholder="Country" required style="height: 48px;">
+          <datalist id="countryList">
+            <option *ngFor="let c of countries" [value]="c.name"></option>
+          </datalist>
+        </div>
+
+        <div class="form-group">
+          <label>City</label>
+          <input type="text" [(ngModel)]="user.city" name="city" list="cityList" [placeholder]="isLoadingCities ? 'Loading cities...' : 'City'" [disabled]="isLoadingCities" style="height: 48px;" required>
+          <datalist id="cityList" *ngIf="cities.length > 0">
+            <option *ngFor="let city of cities" [value]="city"></option>
+          </datalist>
+        </div>
+
+        <div style="margin-top: 2rem; margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-color);">
+          <h3 style="font-size: 1.2rem; font-weight: 600; text-align: left;">Set Password</h3>
+        </div>
+        
+        <div style="display: flex; gap: 1rem;">
+          <div class="form-group" style="flex: 1;">
+            <label>Create Password</label>
+            <input type="password" [(ngModel)]="user.password" name="password" placeholder="••••••••" required>
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>Confirm Password</label>
+            <input type="password" [(ngModel)]="user.confirmPassword" name="confirmPassword" placeholder="••••••••" required>
+          </div>
+        </div>
+
+        <button type="submit" class="primary" style="width: 100%; margin-top: 1rem;">Register User</button>
+      </form>
+    </div>
+
+    <!-- Screen 3: Main Landing Home Page -->
+    <div *ngIf="activeTab === 'landing'" class="fade-in">
+      <div class="hero-banner">
+        <h1>Explore the World with Traveloop</h1>
+        <p style="font-size: 1.2rem; margin-bottom: 2rem;">Plan, collaborate, and experience your dream journeys.</p>
+        
+        <div class="search-bar-container">
+          <input type="text" list="landingCountryList" placeholder="Where do you want to go?" style="flex: 2;" [(ngModel)]="searchQuery" (keyup.enter)="executeSearch()">
+          <datalist id="landingCountryList">
+            <option *ngFor="let c of countries" [value]="c.name"></option>
+          </datalist>
+          <select style="flex: 1; border-left: 1px solid var(--border-color); border-radius: 0;">
+            <option>All Regions</option>
+            <option>Europe</option>
+            <option>Asia</option>
+          </select>
+          <button class="primary" (click)="executeSearch()">Search</button>
+        </div>
+      </div>
+
+      <!-- Top Regional Selections -->
+      <div class="section-header slide-up" style="animation-delay: 0.1s;">
+        <h2>Top Regional Selections</h2>
+        <a (click)="switchTab('search')" style="color: var(--accent-color); font-weight: 500;">View All</a>
+      </div>
+      <div class="image-grid slide-up" style="animation-delay: 0.2s;">
+        <div class="image-card" *ngFor="let region of topRegions" (click)="switchTab('search')">
+          <img [src]="region.img" [alt]="region.name">
+          <div class="image-card-content">
+            <h3>{{region.name}}</h3>
+          </div>
+        </div>
+      </div>
+
+      <!-- Previous Trips -->
+      <div class="section-header slide-up" style="animation-delay: 0.3s;">
+        <h2>Your Previous Trips</h2>
+        <a (click)="switchTab('listing')" style="color: var(--accent-color); font-weight: 500;">Manage Trips</a>
+      </div>
+      <div class="image-grid slide-up" style="animation-delay: 0.4s;">
+        <div class="image-card" *ngFor="let trip of completedTrips" (click)="switchTab('builder')">
+          <img [src]="trip.img" [alt]="trip.name">
+          <div class="image-card-content">
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <h3>{{trip.name}}</h3>
+              <span class="badge success">Completed</span>
+            </div>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">{{trip.start}} - {{trip.end}}</p>
+          </div>
+        </div>
+      </div>
+
+      <!-- + Plan a Trip Button -->
+      <button class="fab" (click)="switchTab('create')">
+        <span style="font-size: 1.5rem; line-height: 1;">+</span> Plan a Trip
+      </button>
+    </div>
+
+    <!-- Screen 4: Plan a New Trip -->
+    <div *ngIf="activeTab === 'create'" class="fade-in">
+      <h2 style="font-size: 2rem; margin-bottom: 2rem;">Plan a New Trip</h2>
+      <div class="glass-panel" style="padding: 2.5rem; max-width: 800px;">
+        <div class="form-group">
+          <label>Select a Place / Destination</label>
+          <input type="text" placeholder="e.g., Paris, Tokyo, New York">
+        </div>
+        <div style="display: flex; gap: 1.5rem; margin-bottom: 2rem;">
+          <div class="form-group" style="flex: 1;">
+            <label>Start Date</label>
+            <input type="date">
+          </div>
+          <div class="form-group" style="flex: 1;">
+            <label>End Date</label>
+            <input type="date">
+          </div>
+        </div>
+        <button class="primary" (click)="switchTab('builder')">Proceed to Itinerary ➝</button>
+      </div>
+
+      <!-- Suggestions below -->
+      <div class="section-header" style="margin-top: 4rem;">
+        <h2>Suggested Activities</h2>
+      </div>
+      <div class="image-grid">
+        <div class="image-card" *ngFor="let act of suggestedActivities" style="animation: fadeIn 1s ease; cursor: pointer;" (click)="viewActivityDetails(act)">
+          <img [src]="act.img" [alt]="act.title">
+          <div class="image-card-content">
+            <h3>{{act.title}}</h3>
+            <p style="color: var(--text-secondary); font-size: 0.85rem;">📍 {{act.location}}</p>
+            <p style="color: var(--accent-color); font-weight: 600; margin-top: 0.2rem;">${{act.cost}} / person</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 5: Itinerary View / Builder -->
+    <div *ngIf="activeTab === 'builder'" class="fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+          <h2 style="font-size: 2rem; margin-bottom: 0.5rem;">Itinerary for Euro Trip</h2>
+          <p style="color: var(--text-secondary);">Manage your date and day-wise activities.</p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+          <button style="background: linear-gradient(45deg, #f093fb 0%, #f5576c 100%); color: white; border: none; display: flex; align-items: center; gap: 0.5rem;" (click)="autoFillItinerary()">
+            <span *ngIf="isAIAutoFilling" class="spinner" style="width:15px; height:15px; border:2px solid white; border-top-color:transparent; border-radius:50%; animation: spin 1s linear infinite;"></span>
+            ✨ AI Auto-Fill
+          </button>
+          <button (click)="switchTab('listing')" style="background: white;">Save Trip</button>
+        </div>
+      </div>
+
+      <!-- Day Wise Activities -->
+      <div class="itinerary-day slide-up" *ngFor="let d of itineraryDays; let i = index" [style.animation-delay]="i * 0.1 + 's'">
+        <div style="display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem; margin-bottom: 1.5rem;">
+          <h3 style="font-size: 1.3rem;">Day {{d.day}} <span style="font-weight: 400; color: var(--text-secondary); font-size: 1rem; margin-left: 1rem;">{{d.date || 'Select Date'}}</span></h3>
+          <input type="date" [(ngModel)]="d.date" style="width: auto; padding: 0.4rem;">
+        </div>
+        
+        <div *ngFor="let act of d.activities" style="display: flex; justify-content: space-between; background: var(--bg-primary); padding: 1rem; border-radius: 8px; margin-bottom: 1rem;">
+          <div>
+            <strong>{{act.time}}</strong> - {{act.name}}
+          </div>
+          <div style="font-weight: 600; color: var(--accent-color);">Budget: ${{act.cost}}</div>
+        </div>
+
+        <button style="border: 1px dashed var(--accent-color); color: var(--accent-color); background: transparent; width: 100%;">+ Add Activity for Day {{d.day}}</button>
+      </div>
+
+      <button class="primary" (click)="addItineraryDay()" style="width: 100%; padding: 1rem; font-size: 1.1rem; box-shadow: none;">+ Add Another Day / Section</button>
+    </div>
+
+    <!-- Screen 6: Trip Listing -->
+    <div *ngIf="activeTab === 'listing'" class="fade-in">
+      <h2 style="font-size: 2rem; margin-bottom: 2rem;">My Trips</h2>
+      
+      <!-- Search/Filter -->
+      <div style="display: flex; gap: 1rem; margin-bottom: 3rem; background: white; padding: 1rem; border-radius: var(--border-radius-md); box-shadow: var(--shadow-sm);">
+        <input type="text" placeholder="Search your trips..." style="flex: 2; border: none;">
+        <select style="flex: 1; border: none; border-left: 1px solid var(--border-color); border-radius: 0;">
+          <option>Sort By: Date</option>
+          <option>Sort By: Name</option>
+        </select>
+      </div>
+
+      <h3 style="margin-bottom: 1rem; font-weight: 600;">Ongoing Trips</h3>
+      <div class="image-grid slide-up" style="margin-bottom: 3rem;">
+        <div class="image-card" *ngFor="let trip of ongoingTrips" (click)="switchTab('builder')">
+          <img [src]="trip.img" alt="">
+          <div class="image-card-content">
+            <div style="display: flex; justify-content: space-between;">
+              <h3>{{trip.name}}</h3>
+              <span class="badge info">Ongoing</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 1rem; font-weight: 600;">Upcoming Trips</h3>
+      <div class="image-grid slide-up" style="animation-delay: 0.1s; margin-bottom: 3rem;">
+        <div class="image-card" *ngFor="let trip of incomingTrips" (click)="switchTab('builder')">
+          <img [src]="trip.img" alt="">
+          <div class="image-card-content">
+            <div style="display: flex; justify-content: space-between;">
+              <h3>{{trip.name}}</h3>
+              <span class="badge warning">Upcoming</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 1rem; font-weight: 600;">Completed Trips</h3>
+      <div class="image-grid slide-up" style="animation-delay: 0.2s;">
+        <div class="image-card" *ngFor="let trip of completedTrips" (click)="switchTab('builder')">
+          <img [src]="trip.img" alt="">
+          <div class="image-card-content">
+            <div style="display: flex; justify-content: space-between;">
+              <h3>{{trip.name}}</h3>
+              <span class="badge success">Completed</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 7: User Profile -->
+    <!-- Screen 12: Profile Dashboard -->
+    <div *ngIf="activeTab === 'profile'" class="fade-in">
+      <div class="glass-panel" style="display: flex; align-items: flex-start; justify-content: space-between; margin-bottom: 2rem;">
+        <div style="display: flex; align-items: flex-start; gap: 2rem; width: 100%;">
+          
+          <!-- Instagram style profile pic update -->
+          <div style="position: relative; width: 110px; height: 110px; border-radius: 50%; border: 3px solid var(--accent-color); padding: 3px;">
+            <div style="width: 100%; height: 100%; border-radius: 50%; overflow: hidden; position: relative;">
+              <img [src]="user.profilePicPreview || user.profilePic" style="width: 100%; height: 100%; object-fit: cover;">
+              <div (click)="profilePicUpdate.click()" style="position: absolute; bottom: 0; left: 0; width: 100%; height: 35%; background: rgba(0,0,0,0.6); display: flex; align-items: center; justify-content: center; cursor: pointer; transition: background 0.3s;">
+                <span style="color: white; font-size: 0.75rem; font-weight: 600;">📷 Edit</span>
+              </div>
+            </div>
+            <input type="file" accept="image/*" #profilePicUpdate style="display: none;" (change)="onProfilePicSelected($event)">
+          </div>
+
+          <!-- Edit Profile Form vs Display -->
+          <div style="flex: 1; margin-top: 0.5rem;">
+            <div *ngIf="!isEditingProfile">
+              <h1 style="margin-bottom: 0.2rem; font-size: 1.8rem;">{{user.firstName}} {{user.lastName}}</h1>
+              <p style="color: var(--text-secondary); margin-bottom: 1rem; font-size: 0.95rem;">{{user.email}} • {{user.city}}, {{user.country}}</p>
+              <button style="background: white; border: 1px solid var(--border-color); font-weight: 500;" (click)="toggleEditProfile()">Edit Profile Information</button>
+            </div>
+            
+            <div *ngIf="isEditingProfile" class="fade-in" style="display: flex; flex-direction: column; gap: 0.8rem; max-width: 400px;">
+              <div style="display: flex; gap: 0.8rem;">
+                <input type="text" [(ngModel)]="user.firstName" placeholder="First Name" style="flex: 1; padding: 0.6rem;">
+                <input type="text" [(ngModel)]="user.lastName" placeholder="Last Name" style="flex: 1; padding: 0.6rem;">
+              </div>
+              <div style="display: flex; gap: 0.8rem;">
+                <input type="text" [(ngModel)]="user.city" placeholder="City" style="flex: 1; padding: 0.6rem;">
+                <input type="text" [(ngModel)]="user.country" placeholder="Country" style="flex: 1; padding: 0.6rem;">
+              </div>
+              <div style="display: flex; gap: 0.8rem; margin-top: 0.5rem;">
+                <button class="primary" style="flex: 1;" (click)="saveProfile()">Save Changes</button>
+                <button style="flex: 1; background: white; border: 1px solid var(--border-color);" (click)="toggleEditProfile()">Cancel</button>
+              </div>
+            </div>
+          </div>
+        </div>
+        
+        <button class="primary" style="background: #e74c3c; color: white;" (click)="logout()">Sign Out</button>
+      </div>
+
+      <div class="section-header">
+        <h2>Your Trips</h2>
+      </div>
+      <div class="image-grid">
+        <div class="image-card" *ngFor="let trip of ongoingTrips" (click)="switchTab('builder')">
+          <img [src]="trip.img" alt="">
+          <div class="image-card-content">
+            <h3>{{trip.name}}</h3>
+            <p style="color: var(--text-secondary);">{{trip.status}}</p>
+          </div>
+        </div>
+        <div class="image-card" *ngFor="let trip of completedTrips" (click)="switchTab('builder')">
+          <img [src]="trip.img" alt="">
+          <div class="image-card-content">
+            <h3>{{trip.name}}</h3>
+            <p style="color: var(--text-secondary);">{{trip.status}}</p>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 8: Activity / City Search (AI Engine) -->
+    <div *ngIf="activeTab === 'search'" class="fade-in">
+      <div class="hero-section" style="background: linear-gradient(135deg, rgba(0,0,0,0.7), rgba(0,0,0,0.3)), url('https://picsum.photos/id/1015/1200/400') no-repeat center center / cover; height: 350px; display: flex; flex-direction: column; align-items: center; justify-content: center; position: relative;">
+        <div style="position: absolute; top:0; left:0; right:0; bottom:0; background: rgba(0,0,0,0.2);"></div>
+        <div style="z-index: 1; text-align: center;">
+          <h1 style="color: white; font-size: 3.5rem; font-weight: 700; text-shadow: 0 4px 15px rgba(0,0,0,0.8); margin-bottom: 0.5rem; display: flex; align-items: center; justify-content: center; gap: 1rem;">
+            Traveloop
+          </h1>
+          <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem; text-shadow: 0 2px 10px rgba(0,0,0,0.8);">Personalized Travel Planning Made Easy</p>
+        </div>
+      </div>
+      
+      <div style="display: flex; gap: 1rem; margin-top: -60px; position: relative; z-index: 10; background: white; padding: 1.5rem; border-radius: var(--border-radius-lg); box-shadow: var(--shadow-lg); align-items: center; border: 2px solid transparent; background-clip: padding-box; border-image: linear-gradient(to right, var(--accent-color), #2ecc71) 1;">
+        <input type="text" placeholder="e.g. Plan a romantic 3-day weekend in Paris under $500..." [(ngModel)]="searchQuery" (keyup.enter)="executeSearch()" style="flex: 2; padding: 1rem; font-size: 1.1rem; border: none; background: transparent; outline: none;">
+        <button class="primary" (click)="executeSearch()" style="padding: 1rem 2rem; font-size: 1.1rem; display: flex; align-items: center; gap: 0.5rem; border-radius: var(--border-radius-md); background: linear-gradient(45deg, var(--accent-color), #2ecc71); border: none;">
+          <span style="font-size: 1.2rem;">✨</span> Generate
+        </button>
+      </div>
+
+      <!-- AI Generating Animation -->
+      <div *ngIf="isAIGenerating" style="display: flex; flex-direction: column; align-items: center; justify-content: center; margin-top: 4rem; padding: 3rem; background: var(--bg-tertiary); border-radius: var(--border-radius-lg);">
+        <div class="spinner" style="width: 50px; height: 50px; border: 5px solid rgba(0,0,0,0.1); border-top-color: var(--accent-color); border-radius: 50%; animation: spin 1s linear infinite; margin-bottom: 1.5rem;"></div>
+        <h3 style="font-size: 1.5rem; color: var(--text-primary); margin-bottom: 0.5rem;">AI is analyzing millions of data points...</h3>
+        <p style="color: var(--text-secondary);">Curating the perfect activities for your prompt.</p>
+      </div>
+
+      <div *ngIf="!isAIGenerating" class="section-header" style="margin-top: 4rem;">
+        <h2 *ngIf="searchQuery && searchQuery.trim() !== ''">AI Suggested Itinerary Items</h2>
+        <h2 *ngIf="!searchQuery || searchQuery.trim() === ''">Trending Activities</h2>
+      </div>
+
+      <div *ngIf="!isAIGenerating && searchResultActivities.length === 0" style="text-align: center; padding: 4rem 0; color: var(--text-secondary); background: white; border-radius: 12px; margin-bottom: 2rem;">
+        <h3 style="font-size: 1.5rem; margin-bottom: 0.5rem;">No activities found.</h3>
+        <p>Try searching for a different city or activity, like "Paris" or "Diving".</p>
+        <button class="secondary" style="margin-top: 1rem;" (click)="searchQuery=''; executeSearch()">Clear Search</button>
+      </div>
+
+      <div class="image-grid slide-up" *ngIf="searchResultActivities.length > 0">
+        <div class="image-card" *ngFor="let act of searchResultActivities" style="animation: slideUp 1s ease; cursor: pointer;" (click)="viewActivityDetails(act)">
+          <img [src]="act.img" [alt]="act.title">
+          <div class="image-card-content">
+            <h3 style="margin-bottom: 0.2rem;">{{act.title}}</h3>
+            <p style="color: var(--text-secondary); font-size: 0.9rem; margin-bottom: 1rem;">📍 {{act.location}}</p>
+            <div style="display: flex; justify-content: space-between; align-items: center;">
+              <span style="font-size: 1.2rem; font-weight: 700; color: var(--accent-color);">${{act.cost}}</span>
+              <button style="padding: 0.4rem 1rem;" (click)="addActivityToTrip(act); $event.stopPropagation()">Add to Trip</button>
+            </div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen X: Bookings & Deals (MakeMyTrip Clone) -->
+    <div *ngIf="activeTab === 'bookings'" class="fade-in">
+      <div class="hero-section" style="background: linear-gradient(135deg, var(--accent-color), #023E8A); border-radius: var(--border-radius-lg); padding: 3rem; color: white; text-align: center; margin-bottom: -40px; position: relative; z-index: 1;">
+        <h1 style="font-size: 3rem; font-weight: 700; margin-bottom: 0.5rem;">AI Bookings & Deals</h1>
+        <p style="font-size: 1.2rem; opacity: 0.9;">Flights, Hotels, and Cabs customized for your trips.</p>
+      </div>
+
+      <div class="glass-panel" style="position: relative; z-index: 10; padding: 2rem; margin: 0 auto 3rem; max-width: 900px; display: flex; flex-direction: column; gap: 1.5rem;">
+        <!-- Categories -->
+        <div style="display: flex; gap: 1rem; border-bottom: 1px solid var(--border-color); padding-bottom: 1rem;">
+          <button [style.background]="bookingCategory === 'Flights' ? 'var(--bg-tertiary)' : 'transparent'" [style.border]="bookingCategory === 'Flights' ? '1px solid var(--accent-color)' : 'none'" style="flex: 1; border-radius: var(--border-radius-md);" (click)="switchBookingCategory('Flights')">✈️ Flights</button>
+          <button [style.background]="bookingCategory === 'Hotels' ? 'var(--bg-tertiary)' : 'transparent'" [style.border]="bookingCategory === 'Hotels' ? '1px solid var(--accent-color)' : 'none'" style="flex: 1; border-radius: var(--border-radius-md);" (click)="switchBookingCategory('Hotels')">🏨 Hotels</button>
+          <button [style.background]="bookingCategory === 'Cabs' ? 'var(--bg-tertiary)' : 'transparent'" [style.border]="bookingCategory === 'Cabs' ? '1px solid var(--accent-color)' : 'none'" style="flex: 1; border-radius: var(--border-radius-md);" (click)="switchBookingCategory('Cabs')">🚕 Cabs & Transfer</button>
+        </div>
+
+        <!-- Search Bar -->
+        <div style="display: flex; gap: 1rem;">
+          <input type="text" placeholder="From (e.g. JFK)" [(ngModel)]="bookingSearchFrom" style="flex: 1;">
+          <input type="text" placeholder="To (e.g. CDG)" [(ngModel)]="bookingSearchTo" style="flex: 1;">
+          <input type="date" [(ngModel)]="bookingDate" style="flex: 1;">
+          <button class="primary" style="flex: 0.5;" (click)="executeBookingSearch()">Search</button>
+        </div>
+      </div>
+
+      <div class="section-header">
+        <h2>Top {{bookingCategory}} Deals (Curated by AI)</h2>
+      </div>
+
+      <!-- Booking Deals List -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem; margin-bottom: 3rem;">
+        <div *ngFor="let deal of filteredBookings" class="glass-panel slide-up" style="padding: 1.5rem; display: flex; justify-content: space-between; align-items: center; transition: all 0.3s;" onmouseover="this.style.transform='translateX(5px)'" onmouseout="this.style.transform='translateX(0)'">
+          
+          <div style="display: flex; flex-direction: column; gap: 0.5rem;">
+            <div style="display: flex; gap: 0.5rem; margin-bottom: 0.3rem;">
+              <span *ngFor="let tag of deal.tags" class="badge info" style="font-size: 0.7rem; background: rgba(46, 204, 113, 0.1); color: #2ecc71;">✨ {{tag}}</span>
+            </div>
+            
+            <h3 style="font-size: 1.4rem;">
+              {{ deal.airline || deal.name || deal.type }}
+            </h3>
+            
+            <p style="color: var(--text-secondary); font-size: 1rem; font-weight: 500;">
+              {{ deal.from ? deal.from + ' ➝ ' + deal.to : deal.location || deal.provider }}
+            </p>
+            <p style="color: var(--text-secondary); font-size: 0.9rem;">
+              {{ deal.time || 'Rating: ' + deal.rating }}
+            </p>
+          </div>
+
+          <div style="display: flex; flex-direction: column; align-items: flex-end; gap: 1rem;">
+            <span style="font-size: 1.8rem; font-weight: 800; color: var(--text-primary);">${{deal.price}}</span>
+            <button class="primary pulse" (click)="bookDeal(deal)" style="padding: 0.6rem 2rem;">Book Now</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Screen 9: Community Hub -->
+    <div *ngIf="activeTab === 'community'" class="fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+          <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">Community Hub</h2>
+          <p style="color: var(--text-secondary); font-size: 1.1rem;">Discover tips, reviews, and experiences from travelers worldwide.</p>
+        </div>
+        <button class="primary" (click)="showNewPostModal = true">+ Share Experience</button>
+      </div>
+
+      <!-- Controls Row: Search, Filter, Sort -->
+      <div class="glass-panel" style="display: flex; gap: 1rem; margin-bottom: 2rem; padding: 1rem;">
+        <input type="text" placeholder="Search experiences, places, activities..." [(ngModel)]="communitySearchQuery" (input)="applyCommunityFilters()" style="flex: 3;">
+        
+        <select [(ngModel)]="communityFilterBy" (change)="applyCommunityFilters()" style="flex: 1; border: 1px solid var(--border-color);">
+          <option value="All">Filter: All Regions</option>
+          <option value="France">France</option>
+          <option value="Switzerland">Switzerland</option>
+          <option value="Italy">Italy</option>
+          <option value="Indonesia">Indonesia</option>
+          <option value="Turkey">Turkey</option>
+        </select>
+
+        <select [(ngModel)]="communitySortBy" (change)="applyCommunityFilters()" style="flex: 1; border: 1px solid var(--border-color);">
+          <option value="recent">Sort by: Most Recent</option>
+          <option value="popular">Sort by: Most Popular</option>
+          <option value="rating">Sort by: Highest Rating</option>
+        </select>
+      </div>
+
+      <!-- Posts Feed -->
+      <div style="display: flex; flex-direction: column; gap: 1.5rem;">
+        <div *ngFor="let post of filteredCommunityPosts" class="glass-panel slide-up" style="padding: 1.5rem; border-left: 4px solid var(--accent-color);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <div style="display: flex; align-items: center; gap: 1rem;">
+              <img [src]="post.avatar" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">
+              <div>
+                <h3 style="margin-bottom: 0.1rem;">{{post.author}}</h3>
+                <p style="color: var(--text-secondary); font-size: 0.85rem;">{{post.date}}</p>
+              </div>
+            </div>
+            <div style="text-align: right;">
+              <div style="color: #f1c40f; font-size: 1.2rem; margin-bottom: 0.2rem;">
+                <span *ngFor="let star of [1,2,3,4,5]">
+                  {{ star <= post.rating ? '★' : '☆' }}
+                </span>
+              </div>
+              <p style="color: var(--text-secondary); font-size: 0.85rem;">{{post.likes}} Likes</p>
+            </div>
+          </div>
+          
+          <div style="margin-bottom: 1rem;">
+            <span class="badge info" style="margin-right: 0.5rem;">📍 {{post.location}}</span>
+            <span class="badge warning">🏃 {{post.activity}}</span>
+          </div>
+
+          <p style="line-height: 1.6; font-size: 1.05rem; color: var(--text-primary);">"{{post.content}}"</p>
+          
+          <div style="margin-top: 1.5rem; padding-top: 1rem; border-top: 1px solid var(--border-color); display: flex; gap: 1rem;">
+            <button style="background: transparent; border: none; color: var(--text-secondary); font-weight: 600; cursor: pointer;" (click)="post.likes = post.likes + 1; applyCommunityFilters()">👍 Like</button>
+            <button style="background: transparent; border: none; color: var(--text-secondary); font-weight: 600; cursor: pointer;">💬 Comment</button>
+            <button style="background: transparent; border: none; color: var(--text-secondary); font-weight: 600; cursor: pointer;">🔗 Share</button>
+          </div>
+        </div>
+        
+        <div *ngIf="filteredCommunityPosts.length === 0" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+          <h3>No experiences found.</h3>
+          <p>Try adjusting your search or filters.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 10: Packing Checklist -->
+    <div *ngIf="activeTab === 'packing'" class="fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+          <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">Packing Checklist</h2>
+          <p style="color: var(--text-secondary); font-size: 1.1rem;">Organize your essentials by category so you never forget anything.</p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+          <button style="background: white; border: 1px solid var(--border-color); color: var(--text-primary);" (click)="resetPackingList()">Reset All</button>
+          <button style="background: white; border: 1px solid var(--border-color); color: var(--text-primary);" (click)="sharePackingList()">🔗 Share</button>
+          <button class="primary" (click)="showNewPackingItemModal = true">+ Add Item</button>
+        </div>
+      </div>
+
+      <!-- Controls Row: Search, Filter, Sort -->
+      <div class="glass-panel" style="display: flex; gap: 1rem; margin-bottom: 2rem; padding: 1rem;">
+        <input type="text" placeholder="Search items..." [(ngModel)]="packingSearchQuery" (input)="applyPackingFilters()" style="flex: 3;">
+        
+        <select [(ngModel)]="packingFilterBy" (change)="applyPackingFilters()" style="flex: 1; border: 1px solid var(--border-color);">
+          <option value="All">Filter: All Categories</option>
+          <option value="Documents">Documents</option>
+          <option value="Clothing">Clothing</option>
+          <option value="Toiletries">Toiletries</option>
+          <option value="Electronics">Electronics</option>
+          <option value="Accessories">Accessories</option>
+          <option value="Other">Other</option>
+        </select>
+
+        <select [(ngModel)]="packingSortBy" (change)="applyPackingFilters()" style="flex: 1; border: 1px solid var(--border-color);">
+          <option value="date">Sort by: Date Added</option>
+          <option value="name">Sort by: Name (A-Z)</option>
+          <option value="status">Sort by: Unchecked First</option>
+        </select>
+      </div>
+
+      <!-- Checklist Feed -->
+      <div class="glass-panel" style="padding: 1rem;">
+        <div *ngIf="filteredPackingItems.length === 0" style="text-align: center; padding: 3rem; color: var(--text-secondary);">
+          <h3>No items found.</h3>
+          <p>Click "+ Add Item" to start building your packing list!</p>
+        </div>
+        
+        <div *ngFor="let item of filteredPackingItems" class="slide-up" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem; border-bottom: 1px solid var(--border-color); transition: background 0.2s;" [style.opacity]="item.checked ? '0.6' : '1'">
+          <div style="display: flex; align-items: center; gap: 1rem; cursor: pointer; flex: 1;" (click)="togglePackingItem(item)">
+            <input type="checkbox" [checked]="item.checked" style="width: 20px; height: 20px; cursor: pointer;" (click)="$event.stopPropagation(); togglePackingItem(item)">
+            <div>
+              <h3 style="margin-bottom: 0.2rem; font-size: 1.1rem; color: var(--text-primary);" [style.text-decoration]="item.checked ? 'line-through' : 'none'">{{item.name}}</h3>
+              <span class="badge info" style="font-size: 0.75rem;">🏷 {{item.category}}</span>
+            </div>
+          </div>
+          <button style="background: transparent; border: none; color: #e74c3c; cursor: pointer; font-size: 1.2rem; padding: 0.5rem;" (click)="packingItems.splice(packingItems.indexOf(item), 1); applyPackingFilters()">🗑</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 11: Trip Notes & Journal -->
+    <div *ngIf="activeTab === 'notes'" class="fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+          <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">Trip Notes & Journal</h2>
+          <p style="color: var(--text-secondary); font-size: 1.1rem;">Track expenses, hotel check-ins, and daily memories.</p>
+        </div>
+        <button class="primary" (click)="showNewNoteModal = true">+ Add Note</button>
+      </div>
+
+      <!-- Controls Row: Search, Filter, Sort -->
+      <div class="glass-panel" style="display: flex; gap: 1rem; margin-bottom: 2rem; padding: 1rem; flex-wrap: wrap;">
+        <input type="text" placeholder="Search notes, locations..." [(ngModel)]="journalSearchQuery" (input)="applyJournalFilters()" style="flex: 2; min-width: 200px;">
+        
+        <select [(ngModel)]="journalFilterCategory" (change)="applyJournalFilters()" style="flex: 1; border: 1px solid var(--border-color); min-width: 150px;">
+          <option value="All">All Categories</option>
+          <option value="Accommodation">Accommodation</option>
+          <option value="Expenses">Expenses</option>
+          <option value="Transit">Transit</option>
+          <option value="Food">Food</option>
+          <option value="General">General</option>
+        </select>
+
+        <select [(ngModel)]="journalFilterDay" (change)="applyJournalFilters()" style="flex: 1; border: 1px solid var(--border-color); min-width: 150px;">
+          <option value="All">All Days</option>
+          <option value="Day 1">Day 1</option>
+          <option value="Day 2">Day 2</option>
+          <option value="Day 3">Day 3</option>
+        </select>
+
+        <select [(ngModel)]="journalSortBy" (change)="applyJournalFilters()" style="flex: 1; border: 1px solid var(--border-color); min-width: 150px;">
+          <option value="dateDesc">Sort: Newest First</option>
+          <option value="dateAsc">Sort: Oldest First</option>
+          <option value="location">Sort: By Stop / Location</option>
+          <option value="day">Sort: By Day</option>
+        </select>
+      </div>
+
+      <!-- Notes Grid -->
+      <div *ngIf="filteredJournalNotes.length === 0" style="text-align: center; padding: 3rem; color: var(--text-secondary); background: white; border-radius: 12px;">
+        <h3>No notes found.</h3>
+        <p>Click "+ Add Note" to save your first trip detail or expense!</p>
+      </div>
+
+      <div class="image-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+        <div *ngFor="let note of filteredJournalNotes" class="glass-panel slide-up" style="padding: 1.5rem; position: relative; display: flex; flex-direction: column;">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+            <span class="badge" [ngClass]="{'info': note.category === 'Accommodation', 'warning': note.category === 'Expenses', 'success': note.category === 'Transit', 'primary': note.category === 'Food'}">{{note.category}}</span>
+            <button style="background: transparent; border: none; color: #e74c3c; cursor: pointer; font-size: 1.2rem; padding: 0.2rem;" (click)="journalNotes.splice(journalNotes.indexOf(note), 1); applyJournalFilters()">🗑</button>
+          </div>
+          <h3 style="margin-bottom: 0.5rem; font-size: 1.3rem;">{{note.title}}</h3>
+          <p style="color: var(--text-primary); margin-bottom: 1.5rem; line-height: 1.5; flex: 1; white-space: pre-wrap;">{{note.content}}</p>
+          
+          <div style="display: flex; justify-content: space-between; align-items: center; border-top: 1px solid var(--border-color); padding-top: 1rem; color: var(--text-secondary); font-size: 0.85rem;">
+            <span style="font-weight: 500;">📅 {{note.day}}</span>
+            <span style="font-weight: 500;">📍 {{note.location}}</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Screen 12: Admin Panel -->
+    <div *ngIf="activeTab === 'admin'" class="fade-in">
+      <div style="display: flex; justify-content: space-between; align-items: flex-end; margin-bottom: 2rem;">
+        <div>
+          <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">Admin Dashboard</h2>
+          <p style="color: var(--text-secondary); font-size: 1.1rem;">Manage users, monitor trends, and view system analytics.</p>
+        </div>
+        <div style="display: flex; gap: 1rem;">
+          <button [class.primary]="adminView === 'analytics'" [style.background]="adminView === 'analytics' ? '' : 'white'" [style.color]="adminView === 'analytics' ? 'white' : 'var(--text-primary)'" (click)="adminView = 'analytics'" style="border: 1px solid var(--border-color);">📊 Analytics</button>
+          <button [class.primary]="adminView === 'users'" [style.background]="adminView === 'users' ? '' : 'white'" [style.color]="adminView === 'users' ? 'white' : 'var(--text-primary)'" (click)="adminView = 'users'" style="border: 1px solid var(--border-color);">👥 Users</button>
+        </div>
+      </div>
+
+      <!-- Analytics Dashboard View -->
+      <div *ngIf="adminView === 'analytics'" class="fade-in">
+        <!-- Top Metrics -->
+        <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 1.5rem; margin-bottom: 2rem;">
+          <div class="glass-panel" style="padding: 1.5rem; text-align: center; border-bottom: 4px solid var(--accent-color);">
+            <h3 style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.5rem;">Total Users</h3>
+            <p style="font-size: 2.5rem; font-weight: 700;">8,492</p>
+            <span style="color: #2ecc71; font-size: 0.9rem;">+14% this month</span>
+          </div>
+          <div class="glass-panel" style="padding: 1.5rem; text-align: center; border-bottom: 4px solid #f1c40f;">
+            <h3 style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.5rem;">Trips Planned</h3>
+            <p style="font-size: 2.5rem; font-weight: 700;">12,053</p>
+            <span style="color: #2ecc71; font-size: 0.9rem;">+8% this month</span>
+          </div>
+          <div class="glass-panel" style="padding: 1.5rem; text-align: center; border-bottom: 4px solid #e74c3c;">
+            <h3 style="color: var(--text-secondary); font-size: 1rem; margin-bottom: 0.5rem;">Avg. Budget</h3>
+            <p style="font-size: 2.5rem; font-weight: 700;">$1,840</p>
+            <span style="color: #e74c3c; font-size: 0.9rem;">-2% this month</span>
+          </div>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+          <!-- Popular Cities -->
+          <div class="glass-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Top Trending Cities</h3>
+            <div *ngFor="let city of adminPopularCities" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.2rem;">{{city.name}}</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">{{city.visits}} Active Trips</p>
+              </div>
+              <span [style.color]="city.trend.startsWith('+') ? '#2ecc71' : '#e74c3c'" style="font-weight: 600;">{{city.trend}}</span>
+            </div>
+          </div>
+
+          <!-- Popular Activities -->
+          <div class="glass-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Top Booked Activities</h3>
+            <div *ngFor="let act of adminPopularActivities" style="display: flex; justify-content: space-between; align-items: center; padding: 1rem 0; border-bottom: 1px solid var(--border-color);">
+              <div>
+                <h4 style="font-size: 1.1rem; margin-bottom: 0.2rem;">{{act.name}}</h4>
+                <p style="color: var(--text-secondary); font-size: 0.9rem;">{{act.bookings}} Bookings</p>
+              </div>
+              <span [style.color]="act.trend.startsWith('+') ? '#2ecc71' : '#e74c3c'" style="font-weight: 600;">{{act.trend}}</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Graphs Mockup Grid -->
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+          <!-- Bar Graph Mockup -->
+          <div class="glass-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">Monthly Trip Creation Volume</h3>
+            <div style="display: flex; align-items: flex-end; gap: 1rem; height: 200px; padding-top: 1rem; border-bottom: 2px solid var(--border-color); border-left: 2px solid var(--border-color);">
+              <div style="flex: 1; background: var(--accent-color); height: 30%; border-radius: 4px 4px 0 0; position: relative;">
+                <span style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--text-secondary);">Jan</span>
+              </div>
+              <div style="flex: 1; background: var(--accent-color); height: 45%; border-radius: 4px 4px 0 0; position: relative;">
+                <span style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--text-secondary);">Feb</span>
+              </div>
+              <div style="flex: 1; background: var(--accent-color); height: 40%; border-radius: 4px 4px 0 0; position: relative;">
+                <span style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--text-secondary);">Mar</span>
+              </div>
+              <div style="flex: 1; background: var(--accent-color); height: 60%; border-radius: 4px 4px 0 0; position: relative;">
+                <span style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--text-secondary);">Apr</span>
+              </div>
+              <div style="flex: 1; background: var(--accent-color); height: 85%; border-radius: 4px 4px 0 0; position: relative;">
+                <span style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--text-secondary);">May</span>
+              </div>
+              <div style="flex: 1; background: var(--accent-color); height: 75%; border-radius: 4px 4px 0 0; position: relative;">
+                <span style="position: absolute; bottom: -25px; left: 50%; transform: translateX(-50%); font-size: 0.8rem; color: var(--text-secondary);">Jun</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Pie Chart Mockup for Admin Data -->
+          <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; align-items: center;">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem; align-self: flex-start;">User Status Breakdown</h3>
+            <!-- CSS Pie Chart -->
+            <div style="width: 150px; height: 150px; border-radius: 50%; background: conic-gradient(#2ecc71 0% 70%, #e74c3c 70% 85%, #f1c40f 85% 100%); margin-bottom: 1.5rem; box-shadow: 0 4px 10px rgba(0,0,0,0.1);"></div>
+            <div style="width: 100%; font-size: 0.9rem;">
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span style="color: #2ecc71;">● Active</span><span>70%</span></div>
+              <div style="display: flex; justify-content: space-between; margin-bottom: 0.5rem;"><span style="color: #e74c3c;">● Banned</span><span>15%</span></div>
+              <div style="display: flex; justify-content: space-between;"><span style="color: #f1c40f;">● Pending</span><span>15%</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- User Management View -->
+      <div *ngIf="adminView === 'users'" class="fade-in glass-panel" style="padding: 1.5rem;">
+        <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem;">User Management Database</h3>
+        
+        <div style="margin-bottom: 1.5rem; display: flex; gap: 1rem;">
+          <input type="text" placeholder="Search user by name or email..." style="flex: 2;">
+          <select style="flex: 1; border: 1px solid var(--border-color);">
+            <option>All Statuses</option>
+            <option>Active Only</option>
+            <option>Banned Only</option>
+          </select>
+        </div>
+
+        <table style="width: 100%; border-collapse: collapse; text-align: left;">
+          <thead>
+            <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">
+              <th style="padding: 1rem;">User Info</th>
+              <th style="padding: 1rem;">Trips Created</th>
+              <th style="padding: 1rem;">Last Active</th>
+              <th style="padding: 1rem;">Status</th>
+              <th style="padding: 1rem;">Actions</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr *ngFor="let u of adminUsers" style="border-bottom: 1px solid var(--border-color);">
+              <td style="padding: 1rem;">
+                <div style="display: flex; align-items: center; gap: 1rem;">
+                  <img [src]="'https://ui-avatars.com/api/?name=' + u.name" style="width: 40px; height: 40px; border-radius: 50%;">
+                  <div>
+                    <h4 style="margin: 0; font-size: 1rem;">{{u.name}}</h4>
+                    <p style="margin: 0; color: var(--text-secondary); font-size: 0.85rem;">{{u.email}}</p>
+                  </div>
+                </div>
+              </td>
+              <td style="padding: 1rem; font-weight: 600;">{{u.trips}} Trips</td>
+              <td style="padding: 1rem; color: var(--text-secondary);">{{u.lastActive}}</td>
+              <td style="padding: 1rem;">
+                <span class="badge" [ngClass]="u.status === 'Active' ? 'success' : 'warning'">{{u.status}}</span>
+              </td>
+              <td style="padding: 1rem;">
+                <div style="display: flex; gap: 0.5rem;">
+                  <button style="padding: 0.4rem 0.8rem; background: var(--bg-tertiary); border: none; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: 4px;" (click)="viewUserTrips(u)">View Trips</button>
+                  <button style="padding: 0.4rem 0.8rem; background: transparent; border: 1px solid #e74c3c; color: #e74c3c; font-size: 0.85rem; font-weight: 600; cursor: pointer; border-radius: 4px;" (click)="toggleUserStatus(u)">
+                    {{ u.status === 'Active' ? 'Ban' : 'Unban' }}
+                  </button>
+                </div>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+    </div>
+
+    <!-- Screen 13: Expenses & Billing -->
+    <div *ngIf="activeTab === 'expenses'" class="fade-in">
+      
+      <!-- List View: Select a Trip -->
+      <div *ngIf="!selectedExpenseTrip">
+        <div style="margin-bottom: 2rem;">
+          <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">Expenses & Billing</h2>
+          <p style="color: var(--text-secondary); font-size: 1.1rem;">Select a trip to view full budget insights and expense tracking.</p>
+        </div>
+
+        <div class="glass-panel" style="display: flex; gap: 1rem; margin-bottom: 2rem; padding: 1rem; flex-wrap: wrap;">
+          <input type="text" placeholder="Search trips by name or details..." [(ngModel)]="expenseSearchQuery" (input)="applyExpenseFilters()" style="flex: 2; min-width: 200px;">
+          
+          <select [(ngModel)]="expenseFilterStatus" (change)="applyExpenseFilters()" style="flex: 1; border: 1px solid var(--border-color); min-width: 150px;">
+            <option value="All">Filter: All Trip Statuses</option>
+            <option value="Upcoming">Upcoming</option>
+            <option value="Previous">Previous</option>
+            <option value="Planned">Planned</option>
+          </select>
+
+          <select [(ngModel)]="expenseSortBy" (change)="applyExpenseFilters()" style="flex: 1; border: 1px solid var(--border-color); min-width: 150px;">
+            <option value="dateDesc">Sort: Latest First</option>
+            <option value="budget">Sort: Highest Budget</option>
+          </select>
+        </div>
+
+        <div class="image-grid" style="grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));">
+          <div *ngFor="let trip of filteredExpenseTrips" class="glass-panel slide-up" style="padding: 1.5rem; cursor: pointer; transition: transform 0.2s, box-shadow 0.2s;" onmouseover="this.style.transform='translateY(-5px)'; this.style.boxShadow='var(--shadow-lg)'" onmouseout="this.style.transform='translateY(0)'; this.style.boxShadow='none'" (click)="selectExpenseTrip(trip)">
+            <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 1rem;">
+              <span class="badge" [ngClass]="{'success': trip.status === 'Upcoming', 'info': trip.status === 'Previous', 'warning': trip.status === 'Planned'}">{{trip.status}}</span>
+              <span style="color: var(--text-secondary); font-size: 0.85rem;">{{trip.date}}</span>
+            </div>
+            <h3 style="margin-bottom: 0.5rem; font-size: 1.3rem;">{{trip.name}}</h3>
+            <p style="color: var(--text-secondary); font-size: 0.95rem; margin-bottom: 1.5rem; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden;">{{trip.details}}</p>
+            <div style="border-top: 1px solid var(--border-color); padding-top: 1rem;">
+              <p style="font-weight: 600;">Budget: ${{trip.budget}}</p>
+              <p style="font-weight: 600; color: var(--accent-color);">Spent: ${{trip.spent}}</p>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Dashboard View: Selected Trip -->
+      <div *ngIf="selectedExpenseTrip" class="fade-in">
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 2rem;">
+          <div>
+            <button style="background: transparent; border: none; color: var(--accent-color); font-weight: 600; cursor: pointer; padding: 0; margin-bottom: 0.5rem;" (click)="selectedExpenseTrip = null">← Back to Trips</button>
+            <h2 style="font-size: 2.5rem; margin-bottom: 0.5rem; color: var(--text-primary);">{{selectedExpenseTrip.name}}</h2>
+            <p style="color: var(--text-secondary); font-size: 1.1rem;">Full details and budget analytics.</p>
+          </div>
+          <span class="badge" [ngClass]="{'success': selectedExpenseTrip.status === 'Upcoming', 'info': selectedExpenseTrip.status === 'Previous', 'warning': selectedExpenseTrip.status === 'Planned'}">{{selectedExpenseTrip.status}}</span>
+        </div>
+
+        <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem; margin-bottom: 2rem;">
+          <!-- Trip Details and Expenses Table -->
+          <div class="glass-panel" style="padding: 1.5rem;">
+            <h3 style="margin-bottom: 1rem; font-size: 1.3rem;">Expense Log</h3>
+            <p style="color: var(--text-secondary); margin-bottom: 1.5rem;">{{selectedExpenseTrip.details}}</p>
+
+            <table style="width: 100%; border-collapse: collapse; text-align: left;">
+              <thead>
+                <tr style="border-bottom: 2px solid var(--border-color); color: var(--text-secondary);">
+                  <th style="padding: 1rem 0;">Date</th>
+                  <th style="padding: 1rem 0;">Category</th>
+                  <th style="padding: 1rem 0;">Description</th>
+                  <th style="padding: 1rem 0; text-align: right;">Amount</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr *ngIf="tripExpenses.length === 0">
+                  <td colspan="4" style="padding: 2rem 0; text-align: center; color: var(--text-secondary);">No expenses logged yet.</td>
+                </tr>
+                <tr *ngFor="let exp of tripExpenses" style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 1rem 0;">{{exp.date}}</td>
+                  <td style="padding: 1rem 0;"><span class="badge info">{{exp.category}}</span></td>
+                  <td style="padding: 1rem 0;">{{exp.description}}</td>
+                  <td style="padding: 1rem 0; text-align: right; font-weight: 600;">${{exp.amount}}</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <!-- Budget Insights Pie Chart -->
+          <div class="glass-panel" style="padding: 1.5rem; display: flex; flex-direction: column; align-items: center; text-align: center;">
+            <h3 style="margin-bottom: 1.5rem; font-size: 1.3rem; align-self: flex-start;">Budget Insights</h3>
+            
+            <div style="position: relative; width: 180px; height: 180px; margin-bottom: 2rem;">
+              <!-- Dynamic CSS Pie Chart -->
+              <div style="width: 100%; height: 100%; border-radius: 50%;" 
+                   [style.background]="'conic-gradient(var(--accent-color) ' + getExpensePercentage(selectedExpenseTrip.spent, selectedExpenseTrip.budget) + '%, #e2e8f0 0)'">
+              </div>
+              <div style="position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); background: white; border-radius: 50%; width: 130px; height: 130px; display: flex; flex-direction: column; align-items: center; justify-content: center; box-shadow: inset 0 2px 5px rgba(0,0,0,0.05);">
+                <span style="font-size: 1.5rem; font-weight: 700;">{{ getExpensePercentage(selectedExpenseTrip.spent, selectedExpenseTrip.budget) | number:'1.0-0' }}%</span>
+                <span style="font-size: 0.8rem; color: var(--text-secondary);">Spent</span>
+              </div>
+            </div>
+
+            <div style="width: 100%; text-align: left;">
+              <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color);">
+                <span style="color: var(--text-secondary);">Total Budget</span>
+                <span style="font-weight: 600;">${{selectedExpenseTrip.budget}}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between; padding-bottom: 0.5rem; margin-bottom: 0.5rem; border-bottom: 1px solid var(--border-color);">
+                <span style="color: var(--accent-color); font-weight: 600;">Total Spent</span>
+                <span style="font-weight: 600;">${{selectedExpenseTrip.spent}}</span>
+              </div>
+              <div style="display: flex; justify-content: space-between;">
+                <span style="color: #2ecc71; font-weight: 600;">Remaining</span>
+                <span style="font-weight: 600;">${{selectedExpenseTrip.budget - selectedExpenseTrip.spent}}</span>
+              </div>
+            </div>
+
+          </div>
+        </div>
+
+        <!-- Action Buttons for Expenses -->
+        <div style="display: flex; gap: 1rem; justify-content: flex-end; padding-top: 1rem; border-top: 1px solid var(--border-color);">
+          <button style="background: white; border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer;" (click)="downloadInvoice()">📥 Download Invoice</button>
+          <button style="background: white; border: 1px solid var(--border-color); color: var(--text-primary); cursor: pointer;" (click)="exportPDF()">📄 Export as PDF</button>
+          <button class="primary" style="background: #2ecc71; border: none;" (click)="markAsPaid()">✅ Mark as Paid</button>
+        </div>
+      </div>
+
+    </div>
+  </div>  <!-- Activity Details Modal -->
+  <div *ngIf="selectedActivity" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+    <div class="glass-panel slide-up" style="background: white; padding: 0; width: 90%; max-width: 600px; border-radius: var(--border-radius-lg); overflow: hidden; position: relative;">
+      
+      <button (click)="closeActivityModal()" style="position: absolute; top: 15px; right: 15px; background: rgba(0,0,0,0.5); color: white; border: none; width: 35px; height: 35px; border-radius: 50%; font-size: 1.2rem; display: flex; align-items: center; justify-content: center; cursor: pointer; z-index: 10; padding-bottom: 3px;">×</button>
+      
+      <img [src]="selectedActivity.img" style="width: 100%; height: 250px; object-fit: cover;">
+      
+      <div style="padding: 2rem;">
+        <div style="display: flex; justify-content: space-between; align-items: flex-start; margin-bottom: 1rem;">
+          <div>
+            <h2 style="font-size: 1.8rem; margin-bottom: 0.2rem;">{{selectedActivity.title}}</h2>
+            <p style="color: var(--text-secondary); font-size: 1rem;">📍 {{selectedActivity.location}} • ⏱ {{selectedActivity.duration}}</p>
+          </div>
+          <span style="font-size: 1.5rem; font-weight: 700; color: var(--accent-color);">${{selectedActivity.cost}}</span>
+        </div>
+        
+        <p style="font-size: 1.05rem; line-height: 1.6; margin-bottom: 2rem; color: var(--text-primary);">{{selectedActivity.description}}</p>
+        
+        <div style="display: flex; gap: 1rem;">
+          <button style="flex: 1; background: white; border: 1px solid var(--border-color); color: var(--text-primary);" (click)="closeActivityModal()">Cancel</button>
+          <button class="primary" style="flex: 2;" (click)="addActivityToTrip(selectedActivity)">+ Add to Itinerary</button>
+        </div>
+      </div>
+    </div>
+  </div>
+<!-- New Post Modal -->
+<div *ngIf="showNewPostModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+  <div class="glass-panel slide-up" style="background: white; padding: 2.5rem; width: 90%; max-width: 600px; border-radius: var(--border-radius-lg); position: relative;">
+    <button (click)="showNewPostModal = false" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; font-size: 1.5rem; cursor: pointer;">×</button>
+    
+    <h2 style="margin-bottom: 1.5rem; font-size: 1.8rem;">Share Your Experience</h2>
+    
+    <div class="form-group">
+      <label>Location / City</label>
+      <input type="text" [(ngModel)]="newPost.location" placeholder="e.g. Kyoto, Japan" required>
+    </div>
+    
+    <div class="form-group">
+      <label>Activity (Optional)</label>
+      <input type="text" [(ngModel)]="newPost.activity" placeholder="e.g. Bamboo Forest Walk">
+    </div>
+    
+    <div class="form-group">
+      <label>Rating (1-5)</label>
+      <select [(ngModel)]="newPost.rating" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md);">
+        <option [value]="5">5 - Excellent</option>
+        <option [value]="4">4 - Very Good</option>
+        <option [value]="3">3 - Average</option>
+        <option [value]="2">2 - Poor</option>
+        <option [value]="1">1 - Terrible</option>
+      </select>
+    </div>
+    
+    <div class="form-group">
+      <label>Your Review</label>
+      <textarea [(ngModel)]="newPost.content" placeholder="Tell the community about your experience..." rows="4" style="width: 100%; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); font-family: inherit; resize: vertical;"></textarea>
+    </div>
+    
+    <button class="primary" style="width: 100%; margin-top: 1rem;" (click)="submitCommunityPost()">Post to Community</button>
+  </div>
+</div>
+
+<!-- New Packing Item Modal -->
+<div *ngIf="showNewPackingItemModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+  <div class="glass-panel slide-up" style="background: white; padding: 2.5rem; width: 90%; max-width: 500px; border-radius: var(--border-radius-lg); position: relative;">
+    <button (click)="showNewPackingItemModal = false" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; font-size: 1.5rem; cursor: pointer;">×</button>
+    
+    <h2 style="margin-bottom: 1.5rem; font-size: 1.8rem;">Add Packing Item</h2>
+    
+    <div class="form-group">
+      <label>Item Name</label>
+      <input type="text" [(ngModel)]="newPackingItem.name" placeholder="e.g. Toothbrush, Passport" required>
+    </div>
+    
+    <div class="form-group">
+      <label>Category</label>
+      <select [(ngModel)]="newPackingItem.category" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md);">
+        <option value="Documents">Documents</option>
+        <option value="Clothing">Clothing</option>
+        <option value="Toiletries">Toiletries</option>
+        <option value="Electronics">Electronics</option>
+        <option value="Accessories">Accessories</option>
+        <option value="Other">Other</option>
+      </select>
+    </div>
+    
+    <button class="primary" style="width: 100%; margin-top: 1rem;" (click)="addPackingItem()">Add to List</button>
+  </div>
+</div>
+
+<!-- New Note Modal -->
+<div *ngIf="showNewNoteModal" style="position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(0,0,0,0.5); z-index: 2000; display: flex; align-items: center; justify-content: center; backdrop-filter: blur(5px);">
+  <div class="glass-panel slide-up" style="background: white; padding: 2.5rem; width: 90%; max-width: 600px; border-radius: var(--border-radius-lg); position: relative;">
+    <button (click)="showNewNoteModal = false" style="position: absolute; top: 15px; right: 15px; background: transparent; border: none; font-size: 1.5rem; cursor: pointer;">×</button>
+    
+    <h2 style="margin-bottom: 1.5rem; font-size: 1.8rem;">Add Trip Note</h2>
+    
+    <div class="form-group">
+      <label>Note Title</label>
+      <input type="text" [(ngModel)]="newNote.title" placeholder="e.g. Hotel Booking, Train Times, Daily Expenses" required>
+    </div>
+    
+    <div style="display: flex; gap: 1rem;">
+      <div class="form-group" style="flex: 1;">
+        <label>Category</label>
+        <select [(ngModel)]="newNote.category" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md);">
+          <option value="Accommodation">Accommodation</option>
+          <option value="Expenses">Expenses</option>
+          <option value="Transit">Transit</option>
+          <option value="Food">Food</option>
+          <option value="General">General</option>
+        </select>
+      </div>
+      <div class="form-group" style="flex: 1;">
+        <label>Day Reference</label>
+        <select [(ngModel)]="newNote.day" style="width: 100%; padding: 0.8rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md);">
+          <option value="Pre-Trip">Pre-Trip</option>
+          <option value="Day 1">Day 1</option>
+          <option value="Day 2">Day 2</option>
+          <option value="Day 3">Day 3</option>
+          <option value="Post-Trip">Post-Trip</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group">
+      <label>Location / Stop</label>
+      <input type="text" [(ngModel)]="newNote.location" placeholder="e.g. Paris, Airport, Grand Hotel">
+    </div>
+    
+    <div class="form-group">
+      <label>Details</label>
+      <textarea [(ngModel)]="newNote.content" placeholder="Write the details, confirmation numbers, or expenses here..." rows="4" style="width: 100%; padding: 1rem; border: 1px solid var(--border-color); border-radius: var(--border-radius-md); font-family: inherit; resize: vertical;" required></textarea>
+    </div>
+    
+    <button class="primary" style="width: 100%; margin-top: 1rem;" (click)="addJournalNote()">Save Note</button>
+  </div>
+</div>
+
+</div>
